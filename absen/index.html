@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Absen CKB"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><script src="/config.js"></script><script src="/gas-shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#006766">
+<title>Absen Karyawan | CKB CDC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --brand:#006766; --brand-d:#004B4A; --brand-l:#E3F1F0; --ink:#12302F; --mute:#64807F; --line:#DCE8E7; --bg:#EEF4F4; --card:#fff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.55; min-height: 100vh; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Header */
+  .hero { background: linear-gradient(135deg, var(--brand-d) 0%, var(--brand) 60%, #0A8583 100%); color: #fff; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 74px; position: relative; overflow: hidden; }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .hero::before { width: 220px; height: 220px; right: -70px; top: -90px; }
+  .hero::after { width: 150px; height: 150px; left: -60px; bottom: -80px; }
+  .hero-in { max-width: 460px; margin: 0 auto; position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .logo { background: #fff; border-radius: 12px; padding: 5px 9px; box-shadow: 0 4px 14px rgba(0,0,0,.18); line-height: 0; }
+  .logo img { height: 38px; width: auto; display: block; }
+  .brand small { font-size: 11px; font-weight: 500; letter-spacing: .8px; text-transform: uppercase; opacity: .78; display: block; line-height: 1.4; }
+  .brand b { font-size: 15px; font-weight: 600; line-height: 1.3; display: block; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -.5px; line-height: 1.2; }
+  .sub { font-size: 13.5px; font-weight: 400; opacity: .85; margin-top: 6px; line-height: 1.5; }
+
+  main { max-width: 460px; margin: -50px auto 0; padding: 0 16px; position: relative; z-index: 2; }
+
+  /* Kartu */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,60,58,.08); }
+
+  /* Notifikasi */
+  .msg { position: relative; display: block; padding: 14px 16px 14px 48px; min-height: 52px; border-radius: 14px; font-size: 14px; line-height: 1.55; text-wrap: pretty; overflow-wrap: anywhere; margin-bottom: 14px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--brand); color: var(--ink); box-shadow: 0 6px 18px rgba(0,60,58,.07); }
+  .msg::before { content: "i"; position: absolute; left: 14px; top: 14px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font: 700 13px/22px "Inter", system-ui, sans-serif; text-align: center; }
+  .msg.err { border-left-color: #C0392B; background: #FFF5F3; color: #8C2F23; }
+  .msg.err::before { content: "!"; background: #C0392B; font: 700 14px/22px "Inter", system-ui, sans-serif; }
+  .msg.warn { border-left-color: #D99A1B; background: #FFF9EB; color: #7A540F; }
+  .msg.warn::before { content: "!"; background: #D99A1B; font: 700 14px/22px "Inter", system-ui, sans-serif; }
+
+  /* Jam */
+  .clock { background: linear-gradient(160deg, #0B2E2D, #0F4A49); color: #fff; text-align: center; border-radius: 20px; padding: 20px 16px 16px; margin-bottom: 14px; box-shadow: 0 10px 26px rgba(0,60,58,.22); }
+  .clock b { display: block; font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 1px; line-height: 1.15; margin-bottom: 4px; }
+  .clock span { font-size: 13px; opacity: .8; display: block; }
+  .clock br { display: none; }
+  #shiftText { display: block; width: fit-content; max-width: 100%; margin: 12px auto 0; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 12.5px; opacity: 1; font-weight: 500; line-height: 1.4; }
+  #shiftText:empty { display: none; }
+
+  /* Form */
+  label { display: block; font-size: 13.5px; font-weight: 600; margin: 16px 0 7px; color: var(--ink); }
+  label:first-child { margin-top: 0; }
+  input, select { width: 100%; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: 15px; line-height: 1.4; background: #F8FBFB; color: var(--ink); transition: border-color .15s, box-shadow .15s, background .15s; appearance: none; -webkit-appearance: none; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23006766' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+  input:focus, select:focus { outline: none; border-color: var(--brand); background: #fff; box-shadow: 0 0 0 4px rgba(0,103,102,.14); }
+  input[readonly] { background: #EDF3F3; color: var(--mute); border-style: dashed; }
+  input::placeholder { color: #9AB0AF; }
+
+  /* Tombol */
+  button { width: 100%; padding: 15px; border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--brand), #0A8583); color: #fff; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: .1px; line-height: 1.3; margin-top: 20px; cursor: pointer; box-shadow: 0 8px 18px rgba(0,103,102,.28); transition: transform .12s, box-shadow .12s, opacity .12s; -webkit-tap-highlight-color: transparent; }
+  button:active { transform: translateY(1px) scale(.99); box-shadow: 0 3px 8px rgba(0,103,102,.25); }
+  button:disabled { opacity: .55; cursor: wait; box-shadow: none; }
+  button.alt { background: #fff; color: var(--brand-d); border: 1.5px solid var(--line); box-shadow: none; margin: 0 0 10px; font-weight: 500; }
+  #btnOut { background: linear-gradient(135deg, #0F3F3E, #006766); }
+  #btnStartIn, #btnStartOut { padding: 17px; font-size: 16px; }
+  #btnStartIn::before, #btnStartOut::before { content: "\25CF"; margin-right: 8px; font-size: 12px; vertical-align: 2px; color: #7FE3D6; }
+
+  /* Selesai */
+  #boxDone { text-align: center; padding: 28px 22px; font-size: 14.5px; line-height: 1.7; text-wrap: balance; overflow-wrap: anywhere; }
+  #boxDone::before { content: "\2713"; display: block; width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%; background: var(--brand-l); color: var(--brand); font-size: 30px; line-height: 58px; font-weight: 700; box-shadow: 0 0 0 8px rgba(0,103,102,.07); }
+
+  .late { margin-top: 16px; padding: 14px; border-radius: 14px; background: #FFF9EB; border: 1px solid #F1DDAA; }
+  .late-note { font-size: 13.5px; color: #7A540F; line-height: 1.5; }
+  .late label { margin-top: 12px; color: #5E4310; }
+  .opt { font-weight: 400; color: #9A7A33; }
+  .late input { background: #fff; border-color: #EBD9A8; }
+  .ot { margin-top: 16px; padding: 14px; border-radius: 14px; background: #EAF4FF; border: 1px solid #BBD7F2; }
+  .ot-note { font-size: 13.5px; color: #1D4E7D; line-height: 1.5; }
+  .ot label { margin-top: 12px; color: #173F66; }
+  .ot select, .ot input { background: #fff; border-color: #B9D3EC; }
+  .ot-est { margin-top: 10px; font-size: 13px; font-weight: 600; color: #173F66; }
+  .foot { text-align: center; font-size: 12px; font-weight: 500; letter-spacing: .2px; color: var(--mute); margin-top: 20px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">
+      <div class="logo"><img src="data:image/png;base64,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" alt="CKB Integrated Logistics Services"></div>
+      <div><small>CDC Crossdocking</small><b>Sistem Absensi Karyawan</b></div>
+    </div>
+    <h1 id="title">Absen Karyawan</h1>
+    <p class="sub">Tanggal dan jam mengikuti server, tidak dapat diubah.</p>
+  </div>
+</header>
+
+<main>
+  <div id="msg" class="msg" role="status">Pilih dulu: <b>Clock In</b> (masuk) atau <b>Clock Out</b> (pulang). Akses lokasi (GPS) hanya diminta saat <b>Clock In</b>; pilih <b>Izinkan</b> bila HP menanyakan.</div>
+
+  <div id="boxStart">
+    <button id="btnStartIn" type="button" style="margin-top:0">Clock In (Absen Masuk)</button>
+    <button id="btnStartOut" type="button" style="margin-top:12px; background:linear-gradient(135deg,#B45309,#D97706);">Clock Out (Absen Pulang)</button>
+    <button id="btnStartIzin" type="button" class="alt" style="margin-top:12px;">Tidak Masuk? Lapor Izin / Sakit</button>
+    <button id="btnStartLupa" type="button" class="alt hidden" style="margin-top:12px;">Lupa Clock Out? Isi Jam Clock Out Aktual</button>
+  </div>
+
+  <div id="boxClock" class="clock hidden"><b id="clkTime">--:--:--</b><span id="clkDate"></span><br><span id="shiftText"></span></div>
+
+  <div id="boxForm" class="hidden">
+    <form id="form" class="card">
+      <label for="selNama">Nama</label>
+      <select id="selNama"></select>
+      <div id="boxManual" class="hidden">
+        <label for="inpNama">Ketik nama lengkap</label>
+        <input id="inpNama" maxlength="60" autocomplete="name" placeholder="Nama lengkap">
+        <label for="selPosisi">Posisi</label>
+        <select id="selPosisi"></select>
+      </div>
+      <div id="boxAuto">
+        <label for="inpPosisi">Posisi</label>
+        <input id="inpPosisi" readonly placeholder="Terisi otomatis">
+      </div>
+      <label for="selShift">Shift</label>
+      <select id="selShift">
+        <option value="1">Shift 1 (08.00–16.00 WIB)</option>
+        <option value="2">Shift 2 (16.00–24.00 WIB)</option>
+      </select>
+      <div id="boxTelat" class="late hidden">
+        <p class="late-note">Anda tercatat <b>terlambat</b>. Anda dapat mengisi alasannya.</p>
+        <label for="inpTelat">Alasan terlambat <span class="opt">(opsional)</span></label>
+        <input id="inpTelat" maxlength="60" autocomplete="off" placeholder="Contoh: macet, ban bocor, hujan deras">
+      </div>
+      <button id="btnSend" type="submit">Clock In</button>
+    </form>
+    <button id="btnToOut" type="button" class="alt hidden">Sudah clock in? Clock Out</button>
+  </div>
+
+  <div id="boxOut" class="hidden">
+    <form id="formOut" class="card">
+      <label for="selPulang">Nama</label>
+      <select id="selPulang"></select>
+      <p id="outInfo" class="sub" style="margin:10px 0 0; color:var(--mute); opacity:1;"></p>
+      <div id="boxCepat" class="hidden">
+        <label for="inpAlasan">Alasan pulang cepat (wajib)</label>
+        <input id="inpAlasan" maxlength="60" placeholder="Contoh: sakit, keperluan keluarga">
+      </div>
+      <div id="boxLembur" class="ot hidden">
+        <p class="ot-note" id="lemburNote"></p>
+        <label for="selLembur">Apakah Anda lembur?</label>
+        <select id="selLembur">
+          <option value="">-- Pilih --</option>
+          <option value="TIDAK">Tidak</option>
+          <option value="YA">Ya, lembur</option>
+        </select>
+        <div id="boxAlasanLembur" class="hidden">
+          <label for="inpLembur">Alasan lembur (wajib)</label>
+          <input id="inpLembur" maxlength="60" autocomplete="off" placeholder="Contoh: bongkar muat container belum selesai">
+          <p class="ot-est" id="lemburEst"></p>
+        </div>
+      </div>
+      <button id="btnOut" type="submit">Clock Out</button>
+    </form>
+    <button id="btnOutAll" type="button" class="alt hidden">Bukan saya / pilih nama lain</button>
+    <button id="btnToIn" type="button" class="alt hidden">Mau Clock In (absen masuk)</button>
+    <button id="btnToLupa" type="button" class="alt hidden">Lupa clock out? Isi jam clock out aktual</button>
+  </div>
+
+  <div id="boxLupa" class="hidden">
+    <form id="formLupa" class="card">
+      <label for="selLupa">Nama yang belum clock out</label>
+      <select id="selLupa"></select>
+      <div id="boxLupaMsg" class="late hidden">
+        <p class="late-note"><b>Maaf, waktu clock out sudah melewati batas.</b><br><span id="lupaInfo"></span></p>
+        <button id="btnLupaIsi" type="button" style="margin-top:12px;">Isi Jam Clock Out Aktual</button>
+      </div>
+      <div id="boxLupaForm" class="hidden">
+        <label for="inpLupaJam">Jam clock out aktual (jam Anda benar-benar pulang)</label>
+        <input id="inpLupaJam" type="time">
+        <label for="inpLupaAlasan">Alasan lupa clock out (wajib)</label>
+        <input id="inpLupaAlasan" maxlength="60" autocomplete="off" placeholder="Contoh: HP mati, buru-buru pulang">
+        <div id="boxLupaLembur" class="ot hidden">
+          <p class="ot-note" id="lupaLemburNote"></p>
+          <label for="selLupaLembur">Apakah Anda lembur?</label>
+          <select id="selLupaLembur">
+            <option value="">-- Pilih --</option>
+            <option value="TIDAK">Tidak</option>
+            <option value="YA">Ya, lembur</option>
+          </select>
+          <div id="boxLupaAlasanLembur" class="hidden">
+            <label for="inpLupaLembur">Alasan lembur (wajib)</label>
+            <input id="inpLupaLembur" maxlength="60" autocomplete="off" placeholder="Contoh: bongkar muat container belum selesai">
+            <p class="ot-est" id="lupaLemburEst"></p>
+          </div>
+        </div>
+        <button id="btnLupa" type="submit">Kirim Clock Out Susulan</button>
+        <p class="sub" style="margin:10px 0 0; color:var(--mute); opacity:1;">Data akan diperiksa dan divalidasi SPV.</p>
+      </div>
+    </form>
+    <button id="btnLupaBack" type="button" class="alt">Kembali</button>
+  </div>
+
+  <div id="boxIzin" class="hidden">
+    <form id="formIzin" class="card">
+      <label for="selIzinNama">Nama</label>
+      <select id="selIzinNama"></select>
+      <label for="selIzinJenis">Jenis</label>
+      <select id="selIzinJenis">
+        <option value="IZIN">Izin</option>
+        <option value="SAKIT">Sakit</option>
+        <option value="TIDAK_MASUK">Tidak masuk</option>
+      </select>
+      <label for="selIzinShift">Shift</label>
+      <select id="selIzinShift">
+        <option value="1">Shift 1 (08.00–16.00 WIB)</option>
+        <option value="2">Shift 2 (16.00–24.00 WIB)</option>
+      </select>
+      <label for="inpIzinAlasan">Alasan</label>
+      <input id="inpIzinAlasan" maxlength="60" autocomplete="off" placeholder="Contoh: demam, keperluan keluarga">
+      <button id="btnIzin" type="submit">Kirim Izin</button>
+    </form>
+    <button id="btnIzinBack" type="button" class="alt">Kembali</button>
+  </div>
+
+  <div id="boxDone" class="card hidden"></div>
+
+  <p class="foot">CKB Integrated Logistics Services</p>
+</main>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null, base = 0, t0 = 0, timer = 0;
+
+  function say(text, kind) { var m = $('msg'); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+  // ID HP: berlapis supaya tidak pernah kosong walau localStorage diblokir
+  // (browser dalam aplikasi, mode private, cookie pihak ketiga diblokir, dll.)
+  function deviceId() {
+    var KEY = 'cdc_device', id = '';
+    function valid(v) { return /^D-[A-Za-z0-9-]{6,}$/.test(v || ''); }
+    function rnd() { return 'D-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
+    // 1) localStorage
+    try { id = localStorage.getItem(KEY) || ''; } catch (e) {}
+    // 2) cookie
+    if (!valid(id)) {
+      try { var m = document.cookie.match(/(?:^|; )cdc_device=([^;]+)/); id = m ? m[1] : ''; } catch (e) { id = ''; }
+    }
+    // 3) sessionStorage
+    if (!valid(id)) { try { id = sessionStorage.getItem(KEY) || ''; } catch (e) { id = ''; } }
+    // 4) window.name (bertahan selama tab yang sama)
+    if (!valid(id)) { try { id = window.name || ''; } catch (e) { id = ''; } }
+    // 5) variabel memori (bertahan selama halaman terbuka)
+    if (!valid(id)) id = window.__cdcDeviceMem || '';
+    // 6) buat baru bila semua kosong
+    if (!valid(id)) id = rnd();
+    window.__cdcDeviceMem = id;
+    // simpan ke semua tempat yang bisa dipakai
+    try { localStorage.setItem(KEY, id); } catch (e) {}
+    try { document.cookie = KEY + '=' + id + '; max-age=31536000; path=/; SameSite=None; Secure'; } catch (e) {}
+    try { sessionStorage.setItem(KEY, id); } catch (e) {}
+    try { window.name = id; } catch (e) {}
+    return id;
+  }
+
+  function getPos() {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.geolocation) return reject(new Error('Browser ini tidak mendukung GPS. Buka lewat Chrome atau Safari.'));
+      navigator.geolocation.getCurrentPosition(function (p) {
+        resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy });
+      }, function (e) {
+        reject(new Error(e.code === 1
+          ? 'Akses lokasi ditolak. Izinkan lokasi untuk browser ini, lalu buka lewat Chrome (Android) atau Safari (iPhone).'
+          : 'Lokasi belum didapat. Aktifkan GPS, pindah ke area terbuka, lalu coba lagi.'));
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
+    });
+  }
+
+  function server(name, arg) {
+    return new Promise(function (resolve, reject) {
+      google.script.run.withSuccessHandler(function (r) { r && r.ok ? resolve(r) : reject(new Error((r && r.error) || 'Gagal memproses.')); })
+        .withFailureHandler(reject)[name](arg);
+    });
+  }
+
+  // Jam tampil dihitung dari waktu server + durasi berjalan, bukan jam HP
+  function tick() {
+    var d = new Date(base + (performance.now() - t0));
+    $('clkTime').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
+    updateTelat();
+    updateLembur();
+    $('clkDate').textContent = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d) + ' (WIB)';
+  }
+
+  // Kolom alasan muncul otomatis begitu jam server melewati batas toleransi (opsional diisi)
+  function updateTelat() {
+    var box = $('boxTelat');
+    if (!data || !data.pilihanShift || $('boxForm').classList.contains('hidden')) { box.classList.add('hidden'); return; }
+    var pilih = data.pilihanShift.filter(function (x) { return x.id === $('selShift').value; })[0];
+    if (!pilih) { box.classList.add('hidden'); return; }
+    var p = $('clkTime').textContent.split(':'), m = Number(p[0]) * 60 + Number(p[1]);
+    box.classList.toggle('hidden', !(m > pilih.batasTepatMenit));
+  }
+
+  function option(value, text) { var o = document.createElement('option'); o.value = value; o.textContent = text; return o; }
+
+  var pending = null; // hasil cek lokasi terakhir
+
+  function show(id) {
+    ['boxStart', 'boxClock', 'boxForm', 'boxOut', 'boxLupa', 'boxIzin', 'boxDone'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id && !(x === 'boxClock' && (id === 'boxForm' || id === 'boxOut' || id === 'boxLupa'))); });
+  }
+
+  function showIn() {
+    var r = data;
+    $('title').textContent = 'Clock In (Absen Masuk)';
+    $('shiftText').textContent = r.shiftLabel + ' • clock in sampai ' + r.batasMasuk;
+    var s = $('selNama'); s.innerHTML = ''; s.appendChild(option('', '-- Pilih nama --'));
+    r.karyawan.forEach(function (k) { s.appendChild(option(k.id, k.nama)); });
+    s.appendChild(option('__MANUAL', 'Nama saya tidak ada di daftar'));
+    var p = $('selPosisi'); p.innerHTML = ''; p.appendChild(option('', '-- Pilih posisi --'));
+    r.posisi.forEach(function (x) { p.appendChild(option(x.id, x.nama)); });
+    s.onchange();
+    var ss = $('selShift');
+    if (r.pilihanShift && r.pilihanShift.length) { ss.innerHTML = ''; r.pilihanShift.forEach(function (x) { ss.appendChild(option(x.id, x.label)); }); }
+    ss.value = String(r.shift || 1);
+    $('btnToOut').classList.toggle('hidden', !r.pulang.length);
+    show('boxForm');
+    updateTelat();
+    say('Lokasi sesuai, ' + r.jarak + ' m dari kantor.');
+  }
+
+  function selected() { return data.pulang.filter(function (x) { return x.ref === $('selPulang').value; })[0]; }
+
+  // semua = true menampilkan semua orang yang belum clock out; false hanya yang clock in dari HP ini
+  function showOut(semua) {
+    var mine = data.pulang.filter(function (x) { return x.milikSaya; });
+    var list = !semua && mine.length ? mine : data.pulang;
+    $('title').textContent = 'Clock Out (Absen Pulang)';
+    $('shiftText').textContent = data.shiftLabel ? 'Clock in ' + data.shiftLabel + ' masih dibuka sampai ' + data.batasMasuk : 'Clock in sedang ditutup';
+    var s = $('selPulang'); s.innerHTML = '';
+    if (list.length !== 1) s.appendChild(option('', '-- Pilih nama --'));
+    list.forEach(function (x) { s.appendChild(option(x.ref, x.nama + ' (Shift ' + x.shift + ', masuk ' + (x.jamMasuk || '-') + ')')); });
+    $('inpAlasan').value = ''; $('selLembur').value = ''; $('inpLembur').value = '';
+    s.onchange();
+    $('btnOutAll').classList.toggle('hidden', list.length === data.pulang.length);
+    $('btnToIn').classList.toggle('hidden', !data.shift);
+    $('btnToLupa').classList.toggle('hidden', !(data.lupa && data.lupa.length));
+    show('boxOut');
+    say('Clock out tidak memerlukan GPS.' + (data.shift ? '' : ' Hanya yang sudah clock in yang bisa clock out. Nama tidak ada? Hubungi Pengawas/SPV.'));
+  }
+
+  $('selPulang').onchange = function () {
+    var x = selected();
+    $('boxCepat').classList.toggle('hidden', !(x && x.cepat));
+    $('outInfo').textContent = x ? 'Tanggal shift ' + x.tanggal + (x.sabtu ? '. Hari Sabtu: bebas clock out jam berapa pun.' : '. Clock out normal pukul ' + x.pulangMulai + '–' + x.pulangAkhir + ' WIB.') : '';
+    $('btnOut').textContent = x && x.cepat ? 'Clock Out (Pulang Cepat)' : 'Clock Out';
+    $('selLembur').value = ''; $('inpLembur').value = '';
+    updateLembur();
+  };
+  // Menit yang sudah lewat dari jam akhir shift, dihitung dari jam server (bukan jam HP)
+  function menitLewat(x) {
+    var ms = base + (performance.now() - t0);
+    var absNow = Math.floor((ms + 7 * 3600000) / 60000);                 // jam dinding WIB dalam menit
+    var p = x.tanggal.split('-');
+    var absAkhir = Date.UTC(+p[0], +p[1] - 1, +p[2]) / 60000 + x.akhirShiftMenit;
+    return Math.floor(absNow - absAkhir);
+  }
+  // Jam lembur per 1 jam penuh; sisa menit di atas ambang dihitung 1 jam (sama dengan server)
+  function jamLembur(m, ambang) { return Math.floor(m / 60) + ((m % 60) >= ambang ? 1 : 0); }
+
+  function updateLembur() {
+    var box = $('boxLembur');
+    if (!data || $('boxOut').classList.contains('hidden')) { box.classList.add('hidden'); return; }
+    var x = selected(), m = x ? menitLewat(x) : 0;
+    var perlu = !!x && !x.cepat && m >= x.ambangLembur;
+    box.classList.toggle('hidden', !perlu);
+    if (!perlu) return;
+    $('lemburNote').innerHTML = 'Anda pulang <b>' + m + ' menit</b> setelah batas hitung lembur (pukul ' + x.akhirShift + '). Mohon jawab apakah ini lembur. Lembur dihitung per 1 jam, mulai 45 menit dihitung 1 jam.';
+    var ya = $('selLembur').value === 'YA';
+    $('boxAlasanLembur').classList.toggle('hidden', !ya);
+    $('lemburEst').textContent = ya ? 'Perkiraan lembur: ' + jamLembur(m, x.ambangLembur) + ' jam (menunggu validasi SPV).' : '';
+  }
+  $('selLembur').onchange = updateLembur;
+
+  $('btnOutAll').onclick = function () { showOut(true); };
+  $('btnToOut').onclick = function () { showOut(true); };
+  $('btnToIn').onclick = function () {
+    if (data.lokasiOk) return showIn();
+    var b = this; b.disabled = true;
+    loadWithGps().then(function () { b.disabled = false; showIn(); })
+      .catch(function (e) { b.disabled = false; say(e.message || String(e), 'err'); });
+  };
+
+  // Clock in: ambil GPS lalu minta daftar nama (server mengecek radius kantor)
+  var lastPos = null;
+  function loadWithGps() {
+    say('Membaca lokasi GPS…');
+    return getPos().then(function (pos) { lastPos = { pos: pos, ts: Date.now() }; pos.device_id = deviceId(); return server('apiQrGetForm', pos); })
+      .then(function (r) { data = r; base = r.serverMs; t0 = performance.now(); });
+  }
+
+  // Karyawan memilih sendiri: Clock In atau Clock Out
+  function enableStart() { $('btnStartIn').disabled = false; $('btnStartOut').disabled = false; }
+  function lockStart() { $('btnStartIn').disabled = true; $('btnStartOut').disabled = true; }
+
+  // Data dasar (tanpa GPS) dimuat di latar belakang begitu halaman dibuka, jadi klik tombol tidak menunggu server dari nol
+  var basicP = null, basicAt = 0;
+  function loadBasic(maxAgeMs) {
+    if (basicP && Date.now() - basicAt < maxAgeMs) return basicP;
+    basicAt = Date.now();
+    var pr = server('apiQrGetForm', { device_id: deviceId() }).then(function (r) {
+      data = r; base = r.serverMs; t0 = performance.now();
+      clearInterval(timer); tick(); timer = setInterval(tick, 1000);
+      $('btnStartLupa').classList.toggle('hidden', !(r.lupa && r.lupa.length));
+      return r;
+    });
+    pr.catch(function () { if (basicP === pr) basicP = null; });
+    basicP = pr;
+    return pr;
+  }
+  loadBasic(0).catch(function () {});
+
+  // Lapor izin / sakit / tidak masuk: tanpa GPS, hanya KHL, tercatat IZIN
+  $('btnStartIzin').onclick = function () {
+    var b = this; b.disabled = true; say('Memuat data…');
+    loadBasic(60000).then(function (r) {
+      b.disabled = false;
+      var s = $('selIzinNama'); s.innerHTML = ''; s.appendChild(option('', '— Pilih nama —'));
+      (r.izin || []).forEach(function (k) { s.appendChild(option(k.id, k.nama)); });
+      var ss = $('selIzinShift'); ss.innerHTML = '';
+      (r.pilihanShift || []).forEach(function (x) { ss.appendChild(option(x.id, x.label)); });
+      if (r.shift) ss.value = r.shift;
+      $('inpIzinAlasan').value = '';
+      say('Isi data izin Anda lalu kirim. SPV akan memvalidasi.');
+      show('boxIzin');
+    }).catch(function (e) { b.disabled = false; say(e.message || String(e), 'err'); });
+  };
+  $('btnIzinBack').onclick = function () { say('Pilih dulu: Clock In (masuk) atau Clock Out (pulang).'); show('boxStart'); };
+  $('formIzin').onsubmit = function (ev) {
+    ev.preventDefault();
+    var id = $('selIzinNama').value, alasan = $('inpIzinAlasan').value.trim();
+    if (!id) return say('Pilih nama Anda.', 'err');
+    if (alasan.length < 3) return say('Tulis alasan singkat.', 'err');
+    var jenis = $('selIzinJenis').options[$('selIzinJenis').selectedIndex].text;
+    if (!confirm('Kirim laporan ' + jenis + ' atas nama ' + $('selIzinNama').options[$('selIzinNama').selectedIndex].text + '?')) return;
+    send($('btnIzin'), 'apiQrIzin', { karyawan_id: id, jenis: $('selIzinJenis').value, shift: Number($('selIzinShift').value), alasan: alasan }, function (r) {
+      $('boxDone').textContent = r.nama + ' • Shift ' + r.shift + ' • ' + fmtTgl(r.tanggal) + ' tercatat IZIN (' + r.jenis + '). Semoga lekas membaik / urusan lancar.';
+      say('Laporan izin terkirim.');
+    }, false);
+  };
+
+  $('btnStartIn').onclick = function () {
+    lockStart(); say('Memuat data…');
+    loadBasic(60000).then(function (r) {
+      if (!r.shift) { enableStart(); say('Clock in sedang ditutup. ' + (r.infoTutup || ''), 'warn'); return; }
+      return loadWithGps().then(function () {   // clock in: GPS diperlukan
+        if (!data.shift) { enableStart(); say('Clock in sedang ditutup. ' + (data.infoTutup || ''), 'warn'); return; }
+        showIn();
+      });
+    }).catch(function (e) { enableStart(); say(e.message || String(e), 'err'); });
+  };
+
+  $('btnStartOut').onclick = function () {
+    lockStart(); say('Memuat data…');
+    loadBasic(15000).then(function (r) {
+      if (!r.pulang.length) {
+        enableStart();
+        if (r.lupa && r.lupa.length) return showLupa();
+        say('Tidak ada nama yang perlu clock out saat ini. Belum clock in? Pilih Clock In.', 'warn'); return;
+      }
+      showOut(r.pulang.some(function (x) { return x.milikSaya; }) ? false : true);
+    }).catch(function (e) { enableStart(); say(e.message || String(e), 'err'); });
+  };
+
+  $('selShift').onchange = updateTelat;
+
+  $('selNama').onchange = function () {
+    var manual = this.value === '__MANUAL', id = this.value;
+    $('boxManual').classList.toggle('hidden', !manual);
+    $('boxAuto').classList.toggle('hidden', manual);
+    var k = data.karyawan.filter(function (x) { return x.id === id; })[0];
+    $('inpPosisi').value = k ? k.posisi : '';
+  };
+
+  // useGps = true hanya untuk Clock In
+  function send(btn, name, body, onDone, useGps) {
+    btn.disabled = true; say('Mengirim…');
+    var p = !useGps ? Promise.resolve(null)
+      : (lastPos && Date.now() - lastPos.ts < 120000 ? Promise.resolve(lastPos.pos) : getPos());
+    p.then(function (pos) {
+      if (pos) { body.lat = pos.lat; body.lng = pos.lng; body.acc = pos.acc; }
+      body.device_id = deviceId();
+      return server(name, body);
+    }).then(function (r) {
+      clearInterval(timer); show('boxDone'); onDone(r);
+    }).catch(function (e) { btn.disabled = false; say(e.message || String(e), 'err'); });
+  }
+
+  $('form').onsubmit = function (ev) {
+    ev.preventDefault();
+    var sel = $('selNama').value, manual = sel === '__MANUAL';
+    var body = manual ? { manual: true, nama: $('inpNama').value.trim(), posisi_id: $('selPosisi').value } : { karyawan_id: sel };
+    body.shift = Number($('selShift').value);
+    if (!$('boxTelat').classList.contains('hidden')) body.alasan_telat = $('inpTelat').value.trim();
+    if (!sel) return say('Pilih nama Anda.', 'err');
+    if (manual && (body.nama.length < 3 || !body.posisi_id)) return say('Isi nama lengkap dan posisi.', 'err');
+    var label = manual ? body.nama : $('selNama').options[$('selNama').selectedIndex].text;
+    if (!confirm('Kirim clock in atas nama ' + label + ' (Shift ' + body.shift + ')?')) return;
+    send($('btnSend'), 'apiQrSubmit', body, function (r) {
+      $('boxDone').textContent = r.nama + ' • Shift ' + r.shift + ' • ' + r.tanggal + ' masuk pukul ' + r.jam + ' WIB. Saat pulang, buka halaman ini lalu pilih Clock Out (' + r.pulangMulai + '–' + r.pulangAkhir + ').';
+      if (r.cocok) say(r.status === 'TERLAMBAT' ? 'Clock in tercatat: TERLAMBAT.' : 'Clock in berhasil: HADIR.', r.status === 'TERLAMBAT' ? 'warn' : '');
+      else say('Clock in terkirim, menunggu koreksi SPV.', 'warn');
+    }, true);
+  };
+
+  $('formOut').onsubmit = function (ev) {
+    ev.preventDefault();
+    var x = selected(), alasan = $('inpAlasan').value.trim();
+    if (!x) return say('Pilih nama Anda.', 'err');
+    if (x.cepat && alasan.length < 5) return say('Isi alasan pulang cepat (minimal 5 huruf).', 'err');
+    var tanyaLembur = !$('boxLembur').classList.contains('hidden'), lembur = $('selLembur').value, alasanLembur = $('inpLembur').value.trim();
+    if (tanyaLembur && !lembur) return say('Pilih apakah Anda lembur: Ya atau Tidak.', 'err');
+    if (tanyaLembur && lembur === 'YA' && alasanLembur.length < 5) return say('Isi alasan lembur (minimal 5 huruf).', 'err');
+    if (!confirm((x.cepat ? 'BELUM WAKTUNYA PULANG.\n' : '') + 'Clock out atas nama ' + x.nama + '? Tidak dapat diulang.')) return;
+    send($('btnOut'), 'apiQrClockOut', { ref: x.ref, alasan: alasan, lembur: tanyaLembur ? lembur : '', alasan_lembur: lembur === 'YA' ? alasanLembur : '' }, function (r) {
+      $('boxDone').textContent = r.nama + ' • Shift ' + r.shift + ' • ' + r.tanggal + ' • masuk ' + (r.jamMasuk || '-') + ', keluar ' + r.jam + ' WIB';
+      if (r.lembur === 'YA') $('boxDone').textContent += ' Lembur diajukan ' + r.lemburJam + ' jam, menunggu validasi SPV.';
+      if (r.cepat) say('Pulang cepat tercatat, menunggu koreksi SPV.', 'warn');
+      else if (r.lembur === 'YA') say('Clock out tercatat. Lembur ' + r.lemburJam + ' jam menunggu validasi SPV.', 'warn');
+      else say(r.perluCek ? 'Clock out tercatat, menunggu pemeriksaan SPV.' : 'Clock out berhasil.', r.perluCek ? 'warn' : '');
+    }, false);
+  };
+
+  /* ---- Lupa clock out: batas sudah lewat, karyawan mengisi jam clock out aktual ---- */
+  function fmtTgl(t) { var p = String(t).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : t; }
+  function selectedLupa() { return ((data && data.lupa) || []).filter(function (x) { return x.ref === $('selLupa').value; })[0]; }
+  // Menit lewat dari jam akhir shift bila karyawan pulang pada jam 'jam' (HH:MM); jam lebih awal dari jam masuk dianggap hari berikutnya
+  function lupaMenit(x, jam) {
+    var p = x.tanggal.split('-'), d = Date.UTC(+p[0], +p[1] - 1, +p[2]) / 60000;
+    var j = jam.split(':'), mm = String(x.jamMasuk || '').split(':');
+    var masuk = d + (+mm[0] || 0) * 60 + (+mm[1] || 0), keluar = d + (+j[0]) * 60 + (+j[1]);
+    if (keluar <= masuk) keluar += 1440;
+    return Math.floor(keluar - (d + x.akhirShiftMenit));
+  }
+  function updateLupaLembur() {
+    var x = selectedLupa(), jam = $('inpLupaJam').value, box = $('boxLupaLembur');
+    if (!x || !jam || $('boxLupaForm').classList.contains('hidden')) { box.classList.add('hidden'); return; }
+    var m = lupaMenit(x, jam), perlu = m >= x.ambangLembur;
+    box.classList.toggle('hidden', !perlu);
+    if (!perlu) return;
+    $('lupaLemburNote').innerHTML = 'Jam pulang Anda <b>' + m + ' menit</b> setelah batas hitung lembur (pukul ' + x.akhirShift + '). Mohon jawab apakah ini lembur.';
+    var ya = $('selLupaLembur').value === 'YA';
+    $('boxLupaAlasanLembur').classList.toggle('hidden', !ya);
+    $('lupaLemburEst').textContent = ya ? 'Perkiraan lembur: ' + jamLembur(m, x.ambangLembur) + ' jam (menunggu validasi SPV).' : '';
+  }
+  function showLupa() {
+    var s = $('selLupa'); s.innerHTML = ''; s.appendChild(option('', '-- Pilih nama --'));
+    data.lupa.forEach(function (x) { s.appendChild(option(x.ref, x.nama + ' (' + fmtTgl(x.tanggal) + ', Shift ' + x.shift + ', masuk ' + (x.jamMasuk || '-') + ')')); });
+    if (data.lupa.length === 1) s.value = data.lupa[0].ref;
+    $('inpLupaJam').value = ''; $('inpLupaAlasan').value = ''; $('selLupaLembur').value = ''; $('inpLupaLembur').value = '';
+    s.onchange();
+    $('title').textContent = 'Lupa Clock Out';
+    show('boxLupa');
+    say('Pilih nama Anda yang belum clock out.', 'warn');
+  }
+  $('selLupa').onchange = function () {
+    var x = selectedLupa();
+    $('boxLupaMsg').classList.toggle('hidden', !x);
+    $('boxLupaForm').classList.add('hidden');
+    $('btnLupaIsi').classList.remove('hidden');
+    if (x) $('lupaInfo').textContent = 'Anda clock in Shift ' + x.shift + ' tanggal ' + fmtTgl(x.tanggal) + ' pukul ' + (x.jamMasuk || '-') + ' dan belum clock out. Silakan isi jam clock out Anda yang sebenarnya.';
+    updateLupaLembur();
+  };
+  $('btnLupaIsi').onclick = function () { $('boxLupaForm').classList.remove('hidden'); this.classList.add('hidden'); $('inpLupaJam').focus(); };
+  $('inpLupaJam').oninput = updateLupaLembur;
+  $('selLupaLembur').onchange = updateLupaLembur;
+  $('btnStartLupa').onclick = function () {
+    var b = this; b.disabled = true; say('Memuat data…');
+    loadBasic(15000).then(function (r) {
+      b.disabled = false;
+      if (!r.lupa || !r.lupa.length) { say('Tidak ada data lupa clock out.', 'warn'); return; }
+      showLupa();
+    }).catch(function (e) { b.disabled = false; say(e.message || String(e), 'err'); });
+  };
+  $('btnToLupa').onclick = function () { showLupa(); };
+  $('btnLupaBack').onclick = function () {
+    $('title').textContent = 'Absen Karyawan'; show('boxStart'); enableStart();
+    say('Pilih dulu: Clock In (masuk) atau Clock Out (pulang).');
+  };
+  $('formLupa').onsubmit = function (ev) {
+    ev.preventDefault();
+    var x = selectedLupa(), jam = $('inpLupaJam').value, alasan = $('inpLupaAlasan').value.trim();
+    if (!x) return say('Pilih nama Anda.', 'err');
+    if (!jam) return say('Isi jam clock out Anda yang sebenarnya.', 'err');
+    if (alasan.length < 5) return say('Isi alasan lupa clock out (minimal 5 huruf).', 'err');
+    var tanya = !$('boxLupaLembur').classList.contains('hidden'), lembur = $('selLupaLembur').value, al = $('inpLupaLembur').value.trim();
+    if (tanya && !lembur) return say('Pilih apakah Anda lembur: Ya atau Tidak.', 'err');
+    if (tanya && lembur === 'YA' && al.length < 5) return say('Isi alasan lembur (minimal 5 huruf).', 'err');
+    if (!confirm('Kirim clock out susulan atas nama ' + x.nama + ' pukul ' + jam + ' WIB (kerja tanggal ' + fmtTgl(x.tanggal) + ')?\nData akan diperiksa SPV dan tidak dapat diulang.')) return;
+    send($('btnLupa'), 'apiQrLupaClockOut', { ref: x.ref, jam: jam, alasan: alasan, lembur: tanya ? lembur : '', alasan_lembur: lembur === 'YA' ? al : '' }, function (r) {
+      $('boxDone').textContent = r.nama + ' • Shift ' + r.shift + ' • ' + fmtTgl(r.tanggal) + ' • masuk ' + (r.jamMasuk || '-') + ', keluar ' + r.jam + ' WIB (susulan).';
+      if (r.lembur === 'YA') $('boxDone').textContent += ' Lembur diajukan ' + r.lemburJam + ' jam, menunggu validasi SPV.';
+      say('Clock out susulan terkirim, menunggu pemeriksaan SPV.', 'warn');
+    }, false);
+  };
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script></body>
+</html>
